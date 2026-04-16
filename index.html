@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DBMS — Self-Test • NPTEL Weeks 1–4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --paper: #fdfaf3;
+    --ink: #1a1814;
+    --ink-soft: #4a4640;
+    --ink-muted: #8a857d;
+    --rule: #d9d1c0;
+    --accent: #8b2a1e;
+    --accent-soft: #f2dcd7;
+    --correct: #2d5e3a;
+    --correct-soft: #dcebe1;
+    --wrong: #9c2b1a;
+    --wrong-soft: #f5dcd7;
+    --warn: #8a6100;
+    --warn-soft: #f5e6b8;
+    --shadow: 0 1px 0 rgba(26,24,20,.06), 0 12px 32px -18px rgba(26,24,20,.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(circle at 10% 0%, rgba(139,42,30,.04), transparent 40%),
+      radial-gradient(circle at 90% 90%, rgba(45,94,58,.04), transparent 40%);
+    min-height: 100vh;
+  }
+
+  .masthead {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 56px 32px 24px;
+    border-bottom: 1px solid var(--rule);
+    position: relative;
+  }
+
+  .masthead::before {
+    content: "";
+    position: absolute;
+    top: 48px; left: 32px;
+    width: 48px; height: 2px;
+    background: var(--accent);
+  }
+
+  .kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 18px 0 12px;
+  }
+
+  h1.title {
+    font-family: "Fraunces", serif;
+    font-weight: 600;
+    font-size: clamp(38px, 6vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 12px;
+    font-style: italic;
+  }
+
+  .subtitle {
+    font-family: "Fraunces", serif;
+    font-size: 19px;
+    color: var(--ink-soft);
+    margin: 0 0 28px;
+    max-width: 640px;
+  }
+
+  .intro-meta {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    color: var(--ink-muted);
+    padding-bottom: 16px;
+  }
+
+  .intro-meta span strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 32px 80px;
+  }
+
+  /* Module picker */
+  .module-picker {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 40px;
+  }
+
+  .mod-btn {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 20px 20px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink);
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mod-btn:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .mod-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  .mod-btn.active .mod-num,
+  .mod-btn.active .mod-desc { color: rgba(253, 250, 243, 0.7); }
+
+  .mod-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .mod-name {
+    font-family: "Fraunces", serif;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .mod-desc {
+    font-size: 12px;
+    color: var(--ink-muted);
+  }
+
+  /* Module header + progress */
+  .mod-header {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .mod-header h2 {
+    font-family: "Fraunces", serif;
+    font-size: 28px;
+    margin: 0 0 6px;
+    font-weight: 600;
+  }
+
+  .mod-header p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
+
+  .progress-wrap {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.08em;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 4px;
+    background: var(--rule);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    position: absolute;
+    top: 0; left: 0; bottom: 0;
+    background: var(--accent);
+    width: 0;
+    transition: width 0.3s ease;
+  }
+
+  /* Question card */
+  .question {
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 28px 28px 24px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .q-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .q-num {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+  }
+
+  .q-points {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    white-space: nowrap;
+  }
+
+  .q-text {
+    font-family: "Fraunces", serif;
+    font-size: 18px;
+    line-height: 1.45;
+    color: var(--ink);
+    margin-bottom: 18px;
+    font-weight: 500;
+  }
+
+  .q-text em { color: var(--accent); font-style: italic; }
+  .q-text code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    background: #eee5d1;
+    padding: 1px 6px;
+    border-radius: 2px;
+  }
+  .q-text .multiline {
+    display: block;
+    white-space: pre-wrap;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+    background: #eee5d1;
+    padding: 10px 14px;
+    margin: 10px 0;
+    line-height: 1.5;
+    color: var(--ink);
+    font-weight: 400;
+  }
+
+  .options { list-style: none; padding: 0; margin: 0; }
+
+  .option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-bottom: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.12s ease;
+    font-size: 15px;
+    line-height: 1.45;
+    user-select: none;
+  }
+
+  .option:hover:not(.disabled) {
+    background: #f0e7d4;
+    border-color: var(--rule);
+  }
+
+  .option input { display: none; }
+
+  .radio {
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--ink-muted);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+    position: relative;
+    transition: all 0.12s ease;
+  }
+
+  .option.selected .radio {
+    border-color: var(--accent);
+  }
+
+  .option.selected .radio::after {
+    content: "";
+    position: absolute;
+    top: 2.5px; left: 2.5px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .option.correct-answer {
+    background: var(--correct-soft);
+    border-color: var(--correct);
+  }
+
+  .option.correct-answer .radio {
+    border-color: var(--correct);
+    background: var(--correct);
+  }
+  .option.correct-answer .radio::after {
+    content: "✓";
+    position: absolute;
+    top: -3px; left: 2px;
+    color: #fff;
+    font-size: 12px;
+    background: transparent;
+    width: auto; height: auto;
+    border-radius: 0;
+    font-weight: bold;
+  }
+
+  .option.wrong-answer {
+    background: var(--wrong-soft);
+    border-color: var(--wrong);
+    text-decoration: line-through;
+    opacity: 0.75;
+  }
+
+  .option.disabled { cursor: default; }
+
+  .option code {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13px;
+  }
+
+  .feedback {
+    margin-top: 16px;
+    padding: 12px 16px;
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    border-left: 3px solid;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+
+  .feedback.correct {
+    background: var(--correct-soft);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+  .feedback.wrong {
+    background: var(--wrong-soft);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .feedback .label {
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 10px;
+    margin-right: 6px;
+  }
+
+  /* Action bar */
+  .action-bar {
+    position: sticky;
+    bottom: 24px;
+    margin-top: 32px;
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    background: var(--ink);
+    color: var(--paper);
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 16px 40px -16px rgba(26,24,20,0.55);
+  }
+
+  .action-bar .status {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: rgba(253, 250, 243, 0.7);
+  }
+
+  .btn {
+    background: var(--paper);
+    color: var(--ink);
+    border: none;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    transition: all 0.15s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--paper);
+  }
+
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .btn.ghost {
+    background: transparent;
+    color: var(--paper);
+    border: 1px solid rgba(253, 250, 243, 0.3);
+  }
+  .btn.ghost:hover:not(:disabled) {
+    background: rgba(253, 250, 243, 0.1);
+    color: var(--paper);
+  }
+
+  /* Results screen */
+  .results {
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    padding: 44px 36px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .results .result-kicker {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .score-big {
+    font-family: "Fraunces", serif;
+    font-size: 96px;
+    font-weight: 600;
+    line-height: 1;
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .score-big .of {
+    color: var(--ink-muted);
+    font-size: 48px;
+  }
+
+  .score-pct {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    margin-top: 8px;
+    color: var(--ink-soft);
+  }
+
+  .verdict {
+    font-family: "Fraunces", serif;
+    font-size: 22px;
+    margin-top: 20px;
+    color: var(--ink);
+  }
+
+  .breakdown {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    margin-top: 28px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+
+  .breakdown-cell {
+    background: var(--paper);
+    padding: 18px 8px;
+  }
+
+  .breakdown-cell .num {
+    font-family: "Fraunces", serif;
+    font-size: 28px;
+    font-weight: 600;
+    font-style: italic;
+  }
+  .breakdown-cell.correct .num { color: var(--correct); }
+  .breakdown-cell.wrong .num { color: var(--wrong); }
+  .breakdown-cell.unanswered .num { color: var(--ink-muted); }
+
+  .breakdown-cell .lbl {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-top: 4px;
+  }
+
+  .results-actions {
+    margin-top: 32px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .results-actions .btn {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .results-actions .btn:hover { background: var(--accent); }
+  .results-actions .btn.secondary {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+  }
+  .results-actions .btn.secondary:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+
+  /* Review section */
+  .review-title {
+    font-family: "Fraunces", serif;
+    font-size: 22px;
+    font-weight: 600;
+    margin: 40px 0 16px;
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .hidden { display: none !important; }
+
+  /* Footer */
+  footer {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 32px 48px;
+    border-top: 1px solid var(--rule);
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .masthead, main { padding-left: 20px; padding-right: 20px; }
+    .question { padding: 20px 18px; }
+    .q-text { font-size: 16px; }
+    .action-bar { flex-direction: column; gap: 10px; bottom: 12px; }
+    .action-bar .status { order: 2; }
+    .breakdown { grid-template-columns: 1fr; }
+    .score-big { font-size: 72px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="kicker">NPTEL · IIT Madras · Prof. P. Sreenivasa Kumar</div>
+  <h1 class="title">Database Systems —<br>Self-Test</h1>
+  <p class="subtitle">A module-by-module practice test drawn from your Weeks 1–4 assignments. Tick an answer and get instant feedback.</p>
+  <div class="intro-meta">
+    <span><strong>4</strong> Modules</span>
+    <span><strong>61</strong> Questions</span>
+    <span><strong>Instant</strong> Scoring</span>
+  </div>
+</header>
+
+<main>
+
+  <!-- Module Picker -->
+  <div class="module-picker" id="module-picker">
+    <button class="mod-btn" data-mod="1">
+      <span class="mod-num">Module 01</span>
+      <div class="mod-name">Introduction to DBMS</div>
+      <div class="mod-desc">19 questions · Schema, architecture, data independence</div>
+    </button>
+    <button class="mod-btn" data-mod="2">
+      <span class="mod-num">Module 02</span>
+      <div class="mod-name">E/R Model</div>
+      <div class="mod-desc">13 questions · Entities, relationships, cardinality</div>
+    </button>
+    <button class="mod-btn" data-mod="3">
+      <span class="mod-num">Module 03</span>
+      <div class="mod-name">Relational Model & RA</div>
+      <div class="mod-desc">19 questions · Keys, RIC, relational algebra</div>
+    </button>
+    <button class="mod-btn" data-mod="4">
+      <span class="mod-num">Module 04</span>
+      <div class="mod-name">Tuple Relational Calculus</div>
+      <div class="mod-desc">10 questions · TRC queries, safe expressions</div>
+    </button>
+  </div>
+
+  <!-- Module Header -->
+  <div class="mod-header hidden" id="mod-header">
+    <h2 id="mod-title"></h2>
+    <p id="mod-subtitle"></p>
+    <div class="progress-wrap">
+      <span id="progress-text">0 / 0 answered</span>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Question List -->
+  <div id="quiz-area"></div>
+
+  <!-- Results -->
+  <div id="results-area"></div>
+
+  <!-- Action Bar -->
+  <div class="action-bar hidden" id="action-bar">
+    <div class="status" id="action-status">Answer all questions to submit</div>
+    <div>
+      <button class="btn ghost" id="btn-reset">Reset Module</button>
+      <button class="btn" id="btn-submit" disabled>Submit</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <span>Self-assessment · not affiliated with NPTEL</span>
+  <span>Made for revision · Good luck ✦</span>
+</footer>
+
+<script>
+/* ============ DATA ============ */
+const MODULES = {
+  1: {
+    name: "Module 1 — Introduction to DBMS",
+    subtitle: "Tests fundamentals: schemas, abstraction, data independence, architecture, roles.",
+    questions: [
+      { q: "The RDBMS stores data and meta-data separately.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "The <em>data type</em> of an attribute is not part of meta-data.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "A record can have a data element with an undefined type.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "An RDBMS can not manage more than one database.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "Schema is the description of the database.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "One must define the logical scheme of the database to design a database.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: 'A database system does not hide "the process of storing and maintaining the data on disks" from the users.', opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "The view level abstraction hides the database logical schema from the users.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "RDBMS can provide concurrent access to its users.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "A <em>log</em> is a record of all the database update operations.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "The recovery manager is responsible for bringing the database back into a consistent state when a failure occurs.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "Recovery-manager may sometimes fail to bring the database back into a consistent state.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "Which of the following is(are) typical database application(s)?", opts: ["Credit card system", "Online reservation system", "Chat application system", "All of the above"], correct: 3, pts: 2 },
+      { q: "____ process stores copies of the database tables in several different locations simultaneously. Fill in the blank:", opts: ["Paging", "Query answering", "Buffering", "Replication"], correct: 3, pts: 2 },
+      { q: "Consider the statements given below:<br><span class='multiline'>S1: Conceptual level schema is derived from the Representational-level schema.\nS2: Representational-level schema is derived from the Conceptual level schema.</span>Choose the correct option:", opts: ["S1: True; S2: False", "S1: True; S2: True", "S1: False; S2: True", "S1: False; S2: False"], correct: 2, pts: 2 },
+      { q: "Consider the statements given below:<br><span class='multiline'>S1: The Logical Data Independence allows us to modify the logical-level schema without affecting the view-level schema.\nS2: The Physical Data Independence allows us to modify the physical-level schema without affecting the logical-level schema.</span>Choose the correct option:", opts: ["S1: True; S2: True", "S1: True; S2: False", "S1: False; S2: True", "S1: False; S2: False"], correct: 0, pts: 2 },
+      { q: "Which abstraction level of the database system describes <em>how</em> the data is actually stored?", opts: ["Physical level", "Logical level", "View level", "None of the above"], correct: 0, pts: 2 },
+      { q: "What is the most appropriate matching between the following sets:<br><span class='multiline'>S1: {a: ER Model; b: Relational Model}\nS2: {p: Record-based model; q: Conceptual level model; r: High-level data model; s: Representational level model}</span>", opts: ["a→p; b→q; a→r; b→s", "a→p; b→q; a→s; b→r", "a→q; b→p; a→r; b→s", "a→q; b→p; a→s; b→r"], correct: 2, pts: 2 },
+      { q: "Typically, a database administrator (DBA) is <strong>NOT</strong> responsible for:", opts: ["Authorizing access to the database", "Identifying database security breaches", "Populating the records", "To acquire required hardware and software resources"], correct: 2, pts: 2 }
+    ]
+  },
+  2: {
+    name: "Module 2 — E/R Model",
+    subtitle: "Entities, attributes, cardinality ratios, participation, weak entities, min-max notation.",
+    questions: [
+      { q: "An entity type may have more than one attribute.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "A relationship type may have more than one attribute.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "A strong entity type always has a key.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "A weak entity type always has a key.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "Suppose <em>Total-Salary</em> attribute of employee entity type is computed using attributes <em>Base-Salary, HRA,</em> and <em>Other-Allowances</em>. Choose the most appropriate type for attribute <em>Total-salary</em>:", opts: ["Single valued", "Multi valued", "Composite", "Single-valued and derived"], correct: 3, pts: 2 },
+      { q: "Suppose <em>WorksFor</em> is a relationship type with two participating entity types <strong>Employee</strong> and <strong>Company</strong>. Say, it represents the full-time job of the employees. What is the appropriate cardinality ratio for \"Employee : Company\"?", opts: ["1:1", "N:1", "1:N", "M:N"], correct: 1, pts: 2 },
+      { q: "Suppose <strong>BankAccount</strong> is a relationship type with two participating entity types <strong>Person</strong> and <strong>Account</strong> in a bank. What is/are the <strong>possible</strong> cardinality ratio(s) for \"Person : Account\"?<span class='multiline'>P: 1-to-1;   Q: 1-to-N;   R: N-to-1;   S: M-to-N</span>", opts: ["Only P", "Only P & Q", "Only P, Q & R", "All cardinality ratios are possible"], correct: 3, pts: 2 },
+      { q: "Suppose <strong>Assigned</strong> is a many-to-one relationship type with two participating entity types <strong>Employee</strong> and <strong>Department</strong>. A maximum of seven employees are assigned to a department. If in the ER diagram, the line that connects <strong>Employee</strong> to the relationship type <strong>Assigned</strong> is to be labeled with (x,y) using min-max notation, choose the correct option:", opts: ["x = 1, y = 7", "x = 1, y = 1", "x = 7, y = 1", "x = 7, y = 7"], correct: 1, pts: 2 },
+      { q: "Consider the statements given below:<span class='multiline'>S1: The owner of a weak entity is always a strong entity.\nS2: Entity sets must be disjoint.</span>Choose correct option:", opts: ["S1: True; S2: True", "S1: True; S2: False", "S1: False; S2: True", "S1: False; S2: False"], correct: 3, pts: 2 },
+      { q: "Consider the following sets:<span class='multiline'>S1: {p: strong entity; q: weak entity; r: relationship; s: multi-valued attributes}\nS2: {w: double-lined rectangles; x: diamond; y: rectangle; z: double-lined ellipses}</span>Choose the correct matching between S1 and S2:", opts: ["p→w; q→x; r→y; s→z", "p→w; q→x; r→z; s→y", "p→y; q→w; r→x; s→z", "p→y; q→w; r→z; s→x"], correct: 2, pts: 2 },
+      { q: "Consider the following attributes of various entity types:<span class='multiline'>A1: Customer-Mobile-Number  (Domain: Banking)\nA2: Customer-City-Name      (Domain: Banking)\nA3: Airport-Code            (Domain: Airline)\nA4: Student-Email-Id        (Domain: University)</span>Consider the typical modeling situations about the given domains and choose the <strong>FALSE</strong> statement:", opts: ["Attribute A1 may be a key attribute of customer entity", "Attribute A2 may be a key attribute of customer entity", "Attribute A3 may be a key attribute of airport entity", "Attribute A4 may be a key attribute of student entity"], correct: 1, pts: 2 },
+      { q: "Consider two entity sets A = {a,b,c,d} and B = {w,x,y,z} and they participate in a relationship R. The instances of R are given as: {(a,w), (a,x), (c,y), (d,z), (c,z)}. Which one of the following is correct:", opts: ["Cardinality ratio of A:B is one-to-many; A participates partially; B participates completely", "Cardinality ratio of A:B is many-to-one; A participates completely; B participates completely", "Cardinality ratio of A:B is one-to-many; A participates completely; B participates partially", "Cardinality ratio of A:B is many-to-many; A participates partially; B participates partially"], correct: 0, pts: 2 },
+      { q: "Consider two entity sets A = {a,b,c,d,e} and B = {w,x,y,z} and consider a relation R as a many-to-one relationship from entity set A to entity set B. Assume that A and B participate totally in R. Which one of the following is TRUE about R:", opts: ["Every entity in A is associated with exactly one entity in B", "Some entity in A is associated with more than one entity in B", "Every entity in B is associated with exactly one entity in A", "Every entity in B is associated with at most one entity in A"], correct: 0, pts: 2 }
+    ]
+  },
+  3: {
+    name: "Module 3 — Relational Model & Relational Algebra",
+    subtitle: "Relations, keys, foreign keys, referential integrity, RA operators, division.",
+    questions: [
+      { q: "A relation is a set of tuples.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "Different tuples in a relation may have different numbers of components.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "Each candidate key of a relation is also a primary key.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "The logical schema represents the entity sets of the domain being modeled and their relationships.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "A relation always has a key.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "A relation may have more than one key.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "A Relation can have at most one foreign key.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "A foreign key in a relation is also a key for that relation.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "Consider the following statements:<span class='multiline'>S1: An attribute of a relation may have a domain consisting of elements that are lists.\nS2: No two attributes of a relation can have the same domain.</span>Choose the correct option:", opts: ["S1: False; S2: False", "S1: False; S2: True", "S1: True; S2: False", "S1: True; S2: True"], correct: 0, pts: 2 },
+      { q: "Consider a relation R(A1, A2, A3, A4, A5) where attribute A1 is the <em>only key</em>. The maximum possible number of super keys for the relation R will be:", opts: ["1", "4", "5", "16"], correct: 3, pts: 2 },
+      { q: "Suppose A1 A5 is the key for the relation R(A1, A2, A3, A4, A5). Consider the statements given below:<span class='multiline'>S1: A5 may also be a key for the relation R.\nS2: A1 A4 A5 is a super key for the relation R.\nS3: A1 A4 A5 may also be a key for the relation R.</span>Choose the correct option:", opts: ["S1: True; S2: True; S3: False", "S1: True; S2: False; S3: False", "S1: False; S2: False; S3: True", "S1: False; S2: True; S3: False"], correct: 3, pts: 2 },
+      { q: "Consider the following relations P(A,B,C), Q(A,B,D), and R(B,E) and given instances. What is the number of tuples in the result of the relational algebra expression given below?<span class='multiline'>π_A(σ_{P.B=Q.B ∧ Q.D=1}(P × Q)) − π_A(σ_{P.B=R.B ∧ R.E=12}(P × R))\n\nP: {(1,3,6),(1,3,7),(2,4,7),(2,5,8)}\nQ: {(2,3,2),(1,4,5),(2,3,6),(0,9,1)}\nR: {(3,11),(9,12),(4,13),(4,12)}</span>", opts: ["0", "1", "2", "4"], correct: 1, pts: 2 },
+      { q: "Consider the following schema:<span class='multiline'>Suppliers(sid, sname, address)\nParts(pid, pname, color)\nCatalog(sid, pid, cost)</span>Which one of the following relational algebra(RA) expressions correctly represents the query \"Find the names of the suppliers who supply some red part\"?", opts: ["π_sname(π_sid((π_pid(σ_{color='red'}(Parts)) * Catalog) * Suppliers))", "π_sname(π_sid((π_pid(σ_{color='red'}(Parts)) × Catalog) * Suppliers))", "π_sname(π_sid((π_pid(σ_{color='red'}(Parts)) × Suppliers) * Catalog))", "π_sname((π_pid(σ_{color='red'}(Parts)) × π_sid(Suppliers)) * Catalog)"], correct: 0, pts: 2 },
+      { q: "Consider two relations r1 and r2 with schemas R1 and R2 respectively. Here, |R1| = m and |R2| = n and m ≥ 2, n ≥ 2. Relation r3 is the natural join of r1 and r2, i.e. r3 = r1 * r2. Suppose r1 and r2 share k number of common attributes, where k > 0 and k < min(m,n). Identify the <strong>FALSE</strong> statement:", opts: ["The number of attributes in r3 will be less than m+n.", "The minimum number of attributes in r3 is: max(m,n).", "The scheme of r3 will be: R1 ∪ (R2 − {a1, a2, ..., ak}), where a1 to ak are common attributes.", "The maximum possible number of attributes in r3 is: m+n−1."], correct: 1, pts: 2 },
+      { q: "Consider a relation P(A,B,C,D) and the given data instance. What is the result of the relational algebra expression P ÷ Q if Q is computed as follows:<span class='multiline'>Q = π_{B,D}(σ_{C>5}(P))\n\nP:\nA B C D\n1 5 3 2\n2 5 6 2\n6 2 2 5\n1 5 1 5\n1 2 1 5</span>", opts: ["A relation with scheme (A,C) and tuple (1,1)", "A relation with scheme (A,C) and tuple (1,3)", "A relation with scheme (A,C) and tuples {(1,1),(1,3)}", "A relation with scheme (A,C) and tuples {(1,1),(1,3),(2,6)}"], correct: 3, pts: 2 },
+      { q: "For R1, R2 to be <em>union-compatible</em>, they should have the same attribute names.", opts: ["True", "False"], correct: 1, pts: 0.5 },
+      { q: "For R1, R2 to be <em>union-compatible</em>, they should have equal number of attributes.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "For R1, R2 to be <em>union-compatible</em>, the domains of the corresponding attributes should be the same.", opts: ["True", "False"], correct: 0, pts: 0.5 },
+      { q: "The \"divides\" operator requires the operands to be <em>union-compatible</em>.", opts: ["True", "False"], correct: 1, pts: 0.5 }
+    ]
+  },
+  4: {
+    name: "Module 4 — Tuple Relational Calculus (TRC)",
+    subtitle: "TRC queries, safe expressions, free/bound variables, RA ↔ TRC translation.",
+    questions: [
+      { q: "Consider the statements given below:<span class='multiline'>S1: Every TRC query is safe.\nS2: There can be more than one free variable in a condition of a TRC query.</span>Choose the correct option:", opts: ["S1: True; S2: True", "S1: True; S2: False", "S1: False; S2: False", "S1: False; S2: True"], correct: 3, pts: 1 },
+      { q: "Consider the sets S1 and S2 below. S1 has different types of keys and S2 has possible constraints on the number of such keys in a relation. Choose the correct matching.<span class='multiline'>S1: {w: primary key; x: candidate key; y: super key; z: foreign key}\nS2: {p: zero or more;  q: exactly one;  r: one or more}</span>Choose the correct mapping:", opts: ["w→p; x→p; y→q; z→r", "w→q; x→q; y→p; z→r", "w→q; x→r; y→r; z→p", "w→r; x→r; y→p; z→q"], correct: 2, pts: 1 },
+      { q: "Consider the statements given below:<span class='multiline'>S1: If the candidate key consists of n attributes for a relation R, then primary key attribute-set always has less than n attributes for the same relation.\nS2: If a relation does not have a candidate key still it can have a primary key.</span>Choose the correct option:", opts: ["S1: True; S2: True", "S1: True; S2: False", "S1: False; S2: False", "S1: False; S2: True"], correct: 2, pts: 1 },
+      { q: "Consider the sets mentioned in the table below:<span class='multiline'>S1:\nw: Domain constraint\nx: Key constraint\ny: Entity-Integrity constraint\nz: Referential-Integrity constraint\n\nS2:\np: Tuples in one relation do not refer to non-existing tuples in other relations.\nq: No two tuples in the relation have the same values for any key.\nr: Primary-key attributes do not contain NULL values.\ns: Every domain must contain atomic values.</span>Choose the correct matching:", opts: ["w→s; x→q; y→r; z→p", "w→s; x→p; y→q; z→r", "w→q; x→r; y→s; z→p", "w→q; x→s; y→p; z→r"], correct: 0, pts: 1 },
+      { q: "For a relational algebra operator θ, we can rewrite r1 θ r2 by using other relational algebra operators appropriately. Choose the <strong>incorrect</strong> option:", opts: ["Intersection: the re-written expression requires only ∪ and −.", "Join: the re-written expression requires only × and σ.", "Join: the re-written expression requires only π and σ.", "Division: the re-written expression requires only π, ×, and −."], correct: 2, pts: 1 },
+      { q: "In the tuple relational calculus (TRC) query, one can not give ____ of how to evaluate a query. Therefore, we write a ____ expression to specify the data retrieval requirement. Fill in the blanks:", opts: ["Data; Procedural", "Description; Procedural", "Data; Declarative", "Description; Declarative"], correct: 3, pts: 1 },
+      { q: "Consider the TRC query given below:<span class='multiline'>{e.name | employee(e) ∧ e.sex = 'M' ∧ (∃d)(department(d) ∧ d.name = 'Finance' ∧ e.dept = d.deptId)}</span>In the above TRC query, e is a ____ tuple variable whereas d is a ____ tuple variable. Fill in the blanks:", opts: ["Free; Free", "Free; Bound", "Bound; Free", "Bound; Bound"], correct: 1, pts: 1 },
+      { q: "Consider the given relational schemas:<span class='multiline'>Professor(pid, pname, age, sex, deptNo, yearOfJoining)\nDepartment(did, dname, hod, phoneNo)</span>Choose the appropriate TRC query to retrieve the department names that do not have any female professors:", opts: ["{d.dname | Department(d) ∧ ¬(∃p)(Professor(p) ∧ p.sex='F' ∧ p.deptNo = d.did)}", "{d.dname | Department(d) ∧ (∀p)(Professor(p) ∧ p.sex≠'F' ∧ p.deptNo = d.did)}", "{d.dname | Department(d) ∧ (∀p)(Professor(p) ∧ p.sex='F' ∧ p.deptNo = d.did)}", "{d.dname | Department(d) ∧ ¬(∃p)(Professor(p) ∧ p.sex≠'F' ∧ p.deptNo = d.did)}"], correct: 0, pts: 1 },
+      { q: "Consider the following schema:<span class='multiline'>Student(rollNo, name, degree, year, sex, deptNo, advisor)\nCourses(courseId, cname, credits, deptNo)\nEnrollment(rollNo, courseId, sem, year, grade)</span>Consider the following data retrieval request \"Find the rollNo of students who have enrolled for exactly one course\", and the TRC query for the data retrieval request:<span class='multiline'>{s.rollNo | Student(s) ∧ ∃e1(Enrollment(e1) ∧ e1.rollNo = s.rollNo)\n    ∧ ¬((∃e2)(∃e3)(Enrollment(e2) ∧ Enrollment(e3) ∧ e2.rollNo op1 s.rollNo\n        ∧ e3.rollNo op1 s.rollNo ∧ e2.courseId op2 e3.courseId))}</span>Choose the correct operators for placeholders op1 and op2:", opts: ["= and ≠", "= and =", "≠ and ≠", "≠ and ="], correct: 0, pts: 1 },
+      { q: "Consider the following schema:<span class='multiline'>Suppliers(sid, sname, address)\nParts(pid, pname, color)\nCatalog(sid, pid, cost)</span>and the relational algebra query given below:<span class='multiline'>π_sname(π_sid(σ_{color='red'}(Parts)) * Catalog) * Suppliers</span>Choose the equivalent TRC query:", opts: ["{S.sname | Suppliers(S) ∧ ∃P∃C(Parts(P) ∧ P.color='red' ∧ Catalog(C) ∧ C.pid=P.pid ∧ C.sid=S.sid)}", "{S.sname | Suppliers(S) ∧ ∃P∀C(Parts(P) ∧ P.color='red' ∧ Catalog(C) ∧ C.pid=P.pid ∧ C.sid=S.sid)}", "{S.sname | Suppliers(S) ∧ ∀P∃C(Parts(P) ∧ P.color='red' ∧ Catalog(C) ∧ C.pid=P.pid ∧ C.sid=S.sid)}", "{S.sname | Suppliers(S) ∧ ∀P∀C(Parts(P) ∧ P.color='red' ∧ Catalog(C) ∧ C.pid=P.pid ∧ C.sid=S.sid)}"], correct: 0, pts: 1 }
+    ]
+  }
+};
+
+/* ============ STATE ============ */
+let currentModule = null;
+let answers = {}; // { qIndex: selectedOptIndex }
+let submitted = false;
+
+/* ============ DOM ============ */
+const modulePicker = document.getElementById('module-picker');
+const modHeader = document.getElementById('mod-header');
+const modTitle = document.getElementById('mod-title');
+const modSubtitle = document.getElementById('mod-subtitle');
+const quizArea = document.getElementById('quiz-area');
+const resultsArea = document.getElementById('results-area');
+const actionBar = document.getElementById('action-bar');
+const btnSubmit = document.getElementById('btn-submit');
+const btnReset = document.getElementById('btn-reset');
+const progressText = document.getElementById('progress-text');
+const progressFill = document.getElementById('progress-fill');
+const actionStatus = document.getElementById('action-status');
+
+/* ============ MODULE PICKER ============ */
+document.querySelectorAll('.mod-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mod = parseInt(btn.dataset.mod);
+    loadModule(mod);
+    document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+function loadModule(modId) {
+  currentModule = modId;
+  answers = {};
+  submitted = false;
+  const mod = MODULES[modId];
+
+  modHeader.classList.remove('hidden');
+  actionBar.classList.remove('hidden');
+  resultsArea.innerHTML = '';
+
+  modTitle.textContent = mod.name;
+  modSubtitle.textContent = mod.subtitle;
+
+  renderQuestions();
+  updateProgress();
+  window.scrollTo({ top: modHeader.offsetTop - 20, behavior: 'smooth' });
+}
+
+/* ============ RENDER ============ */
+function renderQuestions() {
+  const mod = MODULES[currentModule];
+  quizArea.innerHTML = mod.questions.map((q, idx) => `
+    <div class="question" data-qidx="${idx}">
+      <div class="q-head">
+        <span class="q-num">Question ${String(idx + 1).padStart(2, '0')}</span>
+        <span class="q-points">${q.pts} ${q.pts === 1 ? 'point' : 'points'}</span>
+      </div>
+      <div class="q-text">${q.q}</div>
+      <ul class="options">
+        ${q.opts.map((opt, optIdx) => `
+          <li class="option" data-oidx="${optIdx}">
+            <div class="radio"></div>
+            <div class="opt-text">${opt}</div>
+          </li>
+        `).join('')}
+      </ul>
+      <div class="feedback" id="fb-${idx}"></div>
+    </div>
+  `).join('');
+
+  // Bind option clicks
+  quizArea.querySelectorAll('.option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      if (submitted) return;
+      const qEl = opt.closest('.question');
+      const qIdx = parseInt(qEl.dataset.qidx);
+      const oIdx = parseInt(opt.dataset.oidx);
+      answers[qIdx] = oIdx;
+
+      qEl.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+      updateProgress();
+    });
+  });
+}
+
+function updateProgress() {
+  const mod = MODULES[currentModule];
+  const answered = Object.keys(answers).length;
+  const total = mod.questions.length;
+  const pct = (answered / total) * 100;
+
+  progressText.textContent = `${answered} / ${total} answered`;
+  progressFill.style.width = `${pct}%`;
+
+  if (answered === total) {
+    btnSubmit.disabled = false;
+    actionStatus.textContent = 'All questions answered · ready to submit';
+  } else {
+    btnSubmit.disabled = false; // Allow submit even if incomplete (will count unanswered)
+    actionStatus.textContent = `${total - answered} question${total - answered === 1 ? '' : 's'} unanswered`;
+  }
+}
+
+/* ============ SUBMIT ============ */
+btnSubmit.addEventListener('click', () => {
+  if (submitted) {
+    // Scroll to results
+    resultsArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  submitted = true;
+  const mod = MODULES[currentModule];
+  let correct = 0;
+  let wrong = 0;
+  let unanswered = 0;
+  let earnedPts = 0;
+  let totalPts = 0;
+
+  mod.questions.forEach((q, idx) => {
+    totalPts += q.pts;
+    const chosen = answers[idx];
+    const qEl = quizArea.querySelector(`.question[data-qidx="${idx}"]`);
+    const fb = qEl.querySelector(`#fb-${idx}`);
+
+    qEl.querySelectorAll('.option').forEach((opt, optIdx) => {
+      opt.classList.add('disabled');
+      if (optIdx === q.correct) opt.classList.add('correct-answer');
+      if (chosen !== undefined && optIdx === chosen && optIdx !== q.correct) opt.classList.add('wrong-answer');
+    });
+
+    if (chosen === undefined) {
+      unanswered++;
+      fb.innerHTML = `<span class="label">Unanswered</span> Correct answer: <strong>${q.opts[q.correct]}</strong>`;
+      fb.classList.add('wrong', 'show');
+    } else if (chosen === q.correct) {
+      correct++;
+      earnedPts += q.pts;
+      fb.innerHTML = `<span class="label">Correct</span> Nicely done.`;
+      fb.classList.add('correct', 'show');
+    } else {
+      wrong++;
+      fb.innerHTML = `<span class="label">Incorrect</span> You picked "${q.opts[chosen]}". Correct answer: <strong>${q.opts[q.correct]}</strong>`;
+      fb.classList.add('wrong', 'show');
+    }
+  });
+
+  renderResults(correct, wrong, unanswered, earnedPts, totalPts);
+  btnSubmit.textContent = 'View Results';
+});
+
+function renderResults(correct, wrong, unanswered, earnedPts, totalPts) {
+  const mod = MODULES[currentModule];
+  const total = mod.questions.length;
+  const pct = Math.round((correct / total) * 100);
+
+  let verdict = '';
+  if (pct === 100) verdict = 'Outstanding — perfect score.';
+  else if (pct >= 85) verdict = 'Excellent — you know this module well.';
+  else if (pct >= 70) verdict = 'Good — a few gaps to fill in.';
+  else if (pct >= 50) verdict = 'Keep going — worth a review round.';
+  else verdict = 'Revisit the concepts and try again.';
+
+  resultsArea.innerHTML = `
+    <div class="results">
+      <div class="result-kicker">Module ${currentModule} Result</div>
+      <div class="score-big">${correct}<span class="of"> / ${total}</span></div>
+      <div class="score-pct">${pct}% correct · ${earnedPts} / ${totalPts} points</div>
+      <div class="verdict">${verdict}</div>
+      <div class="breakdown">
+        <div class="breakdown-cell correct">
+          <div class="num">${correct}</div>
+          <div class="lbl">Correct</div>
+        </div>
+        <div class="breakdown-cell wrong">
+          <div class="num">${wrong}</div>
+          <div class="lbl">Wrong</div>
+        </div>
+        <div class="breakdown-cell unanswered">
+          <div class="num">${unanswered}</div>
+          <div class="lbl">Unanswered</div>
+        </div>
+      </div>
+      <div class="results-actions">
+        <button class="btn" onclick="loadModule(${currentModule})">Retry this Module</button>
+        <button class="btn secondary" onclick="goHome()">Choose Another Module</button>
+      </div>
+    </div>
+    <div class="review-title">Review — Question by Question</div>
+  `;
+  resultsArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function goHome() {
+  currentModule = null;
+  answers = {};
+  submitted = false;
+  modHeader.classList.add('hidden');
+  actionBar.classList.add('hidden');
+  quizArea.innerHTML = '';
+  resultsArea.innerHTML = '';
+  btnSubmit.textContent = 'Submit';
+  btnSubmit.disabled = true;
+  document.querySelectorAll('.mod-btn').forEach(b => b.classList.remove('active'));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============ RESET ============ */
+btnReset.addEventListener('click', () => {
+  if (currentModule) loadModule(currentModule);
+});
+</script>
+
+</body>
+</html>
